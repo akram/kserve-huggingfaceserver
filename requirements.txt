@@ -1,0 +1,8 @@
+# Updated dependencies for ModernBERT support
+# These are installed on top of the base kserve/huggingfaceserver:v0.13.0 image
+
+transformers>=4.47.0
+torch>=2.5.0
+accelerate>=1.2.0
+sentencepiece>=0.2.0
+tokenizers>=0.20.0

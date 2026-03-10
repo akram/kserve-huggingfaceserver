@@ -1,0 +1,50 @@
+---
+# BuildConfig for building the custom KServe HuggingFace server in OpenShift
+apiVersion: build.openshift.io/v1
+kind: BuildConfig
+metadata:
+  name: kserve-huggingfaceserver-modernbert
+  labels:
+    app: kserve-huggingfaceserver
+    version: modernbert
+spec:
+  output:
+    to:
+      kind: ImageStreamTag
+      name: kserve-huggingfaceserver-modernbert:latest
+  source:
+    type: Git
+    git:
+      uri: https://github.com/akram/kserve-huggingfaceserver.git
+      ref: main
+    contextDir: .
+  strategy:
+    type: Docker
+    dockerStrategy:
+      dockerfilePath: Dockerfile
+      # Increase memory for large dependency downloads
+      env:
+        - name: PIP_NO_CACHE_DIR
+          value: "1"
+  triggers:
+    - type: ConfigChange
+    - type: ImageChange
+  resources:
+    limits:
+      cpu: "4"
+      memory: 8Gi
+    requests:
+      cpu: "2"
+      memory: 4Gi
+---
+# ImageStream to store the built image
+apiVersion: image.openshift.io/v1
+kind: ImageStream
+metadata:
+  name: kserve-huggingfaceserver-modernbert
+  labels:
+    app: kserve-huggingfaceserver
+    version: modernbert
+spec:
+  lookupPolicy:
+    local: true

@@ -1,0 +1,25 @@
+apiVersion: serving.kserve.io/v1beta1
+kind: InferenceService
+metadata:
+  name: granite-embedding-kserve
+  namespace: akram-models
+  annotations:
+    serving.kserve.io/deploymentMode: RawDeployment
+spec:
+  predictor:
+    model:
+      modelFormat:
+        name: huggingface
+      runtime: huggingface-modernbert-runtime
+      storageUri: pvc://granite-embedding-storage/
+      resources:
+        limits:
+          nvidia.com/gpu: "1"
+          memory: 8Gi
+        requests:
+          nvidia.com/gpu: "1"
+          memory: 4Gi
+    tolerations:
+      - key: nvidia.com/gpu
+        operator: Exists
+        effect: NoSchedule

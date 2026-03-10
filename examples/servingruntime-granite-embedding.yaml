@@ -1,0 +1,54 @@
+apiVersion: serving.kserve.io/v1alpha1
+kind: ServingRuntime
+metadata:
+  name: huggingface-modernbert-runtime
+  namespace: akram-models
+spec:
+  annotations:
+    prometheus.kserve.io/port: "8080"
+    prometheus.kserve.io/path: /metrics
+  supportedModelFormats:
+    - name: huggingface
+      version: "1"
+      autoSelect: true
+  containers:
+    - name: kserve-container
+      # Use the image from OpenShift internal registry
+      # Adjust the namespace if you built in a different namespace
+      image: image-registry.openshift-image-registry.svc:5000/akram-models/kserve-huggingfaceserver-modernbert:latest
+      args:
+        - --model_name=granite-embedding
+        - --model_dir=/mnt/models
+        - --task=feature-extraction
+      env:
+        - name: STORAGE_URI
+          value: "pvc://granite-embedding-storage"
+        - name: HF_TASK
+          value: "feature-extraction"
+        - name: HF_HOME
+          value: /tmp/.cache
+        - name: TRANSFORMERS_CACHE
+          value: /tmp/.cache
+      resources:
+        limits:
+          nvidia.com/gpu: "1"
+          memory: 8Gi
+        requests:
+          nvidia.com/gpu: "1"
+          memory: 4Gi
+      ports:
+        - containerPort: 8080
+          protocol: TCP
+      volumeMounts:
+        - name: shm
+          mountPath: /dev/shm
+  volumes:
+    - name: shm
+      emptyDir:
+        medium: Memory
+        sizeLimit: 2Gi
+  multiModel: false
+  tolerations:
+    - key: nvidia.com/gpu
+      operator: Exists
+      effect: NoSchedule
