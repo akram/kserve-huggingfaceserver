@@ -1,5 +1,21 @@
 # KServe HuggingFace Server - ModernBERT Edition
 
+
+## ⚠️ IMPORTANT LIMITATION
+
+**This custom image does NOT support embedding models** (feature-extraction task). While it successfully upgrades transformers to support ModernBERT architecture, the KServe HuggingFace server only supports:
+- Text classification
+- Token classification
+- Text generation
+- Masked language modeling
+- Seq2Seq tasks
+
+**For embedding models like IBM Granite Embedding English R2**, use [HuggingFace Text Embeddings Inference (TEI)](https://github.com/huggingface/text-embeddings-inference) instead.
+
+📖 **See [LIMITATIONS.md](./LIMITATIONS.md) for detailed explanation and alternatives.**
+
+---
+
 Custom KServe HuggingFace server with updated transformers library to support modern architectures like ModernBERT (IBM Granite embedding models).
 
 ## Why This Custom Image?
